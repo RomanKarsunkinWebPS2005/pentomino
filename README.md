@@ -2,7 +2,8 @@
 
 Черновой интерактивный прототип. Откройте корневую папку в Unity 6000.6.12f1, загрузите сцену `Assets/Scenes/Mosaic.unity` и нажмите **Play**. Для запуска в Windows откройте `Builds/Prototype/Pentomino.exe`.
 
-Готовую сборку можно скачать на странице [Releases](https://github.com/RomanKarsunkinWebPS2005/pentomino/releases/latest). Распакуйте ZIP и запустите `Pentomino.exe`.
+- [APK для Android](https://github.com/RomanKarsunkinWebPS2005/pentomino/releases/latest). Сборка для ARM64, Android 8 и новее.
+- [Сборка для Windows](https://github.com/RomanKarsunkinWebPS2005/pentomino/releases/tag/v0.1.0). Распакуйте ZIP и запустите `Pentomino.exe`.
 
 ## Правила
 
