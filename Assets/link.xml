@@ -1,0 +1,6 @@
+<linker>
+  <!-- Android PlayerLoop calls this managed type from native Unity code. -->
+  <assembly fullname="UnityEngine.ContentLoadModule">
+    <type fullname="Unity.Loading.ContentLoadingSystem" preserve="all" />
+  </assembly>
+</linker>
