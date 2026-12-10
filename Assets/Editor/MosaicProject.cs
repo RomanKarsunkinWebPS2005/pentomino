@@ -15,9 +15,9 @@ namespace Mosaic
         public static void Configure()
         {
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            PlayerSettings.productName = "Пентамино";
+            PlayerSettings.productName = "Пентамино - Lab 8";
             PlayerSettings.companyName = "Pentomino";
-            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.pentomino.mosaic");
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android, "com.pentomino.mosaic.lab8");
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.defaultScreenWidth = 480;
             PlayerSettings.defaultScreenHeight = 820;

@@ -5,7 +5,7 @@ PlayerSettings:
   m_ObjectHideFlags: 0
   m_BuildProfilePlayerSettings: {fileID: 0}
   serializedVersion: 32
-  productGUID: 259663a5aaf7fc94697995083926e704
+  productGUID: 055638f2528a48ba9c54069bdcb4b629
   AndroidProfiler: 0
   AndroidFilterTouchesWhenObscured: 0
   AndroidEnableSustainedPerformanceMode: 0
@@ -14,7 +14,7 @@ PlayerSettings:
   useOnDemandResources: 0
   accelerometerFrequency: 60
   companyName: Pentomino
-  productName: "\u041F\u0435\u043D\u0442\u0430\u043C\u0438\u043D\u043E"
+  productName: "\u041F\u0435\u043D\u0442\u0430\u043C\u0438\u043D\u043E - Lab 8"
   defaultCursor: {fileID: 0}
   cursorHotspot: {x: 0, y: 0}
   m_SplashScreenBackgroundColor: {r: 0.12156863, g: 0.12156863, b: 0.1254902, a: 1}
@@ -180,7 +180,7 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.pentomino.mosaic
+    Android: com.pentomino.mosaic.lab8
   buildNumber:
     Standalone: 0
     VisionOS: 0
