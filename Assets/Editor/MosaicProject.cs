@@ -74,7 +74,7 @@ namespace Mosaic
         private static void VerifySession(Puzzle[] puzzles, GameObject host)
         {
             var session = host.AddComponent<GameSession>();
-            session.Initialize(puzzles, Array.Empty<int>(), 30, 10);
+            session.Initialize(puzzles, Array.Empty<int>(), 30, 60, 10);
             session.BeginGame();
             session.Pause();
             session.Tick(30);
@@ -113,22 +113,22 @@ namespace Mosaic
                 session.Advance();
                 if (solved == 2 && session.TaskNumber != 1)
                     throw new Exception("The skipped task did not return.");
-                if (solved == 3 && session.LevelNumber != 2)
-                    throw new Exception("The second level did not unlock.");
+                if (solved == 3 && (session.LevelNumber != 2 || session.TimeLeft != 60))
+                    throw new Exception("The second level did not unlock with the configured time limit.");
             }
 
             if (session.Screen != GameScreen.End || !session.IsComplete)
                 throw new Exception("Finishing all tasks did not complete the game.");
 
             var restored = host.AddComponent<GameSession>();
-            restored.Initialize(puzzles, session.SolvedTasks(), 30, 10);
+            restored.Initialize(puzzles, session.SolvedTasks(), 30, 60, 10);
             if (!restored.IsComplete || restored.Score != 80)
                 throw new Exception("The saved campaign did not restore correctly.");
             restored.BeginGame();
             if (restored.Score != 0 || restored.LevelNumber != 1 || restored.TaskNumber != 1)
                 throw new Exception("Starting over did not reset progress.");
             var extended = Enumerable.Range(0, 40).Select(i => puzzles[i % puzzles.Length]).ToArray();
-            restored.Initialize(extended, new[] { 0, 32, 39, 39, -1, 40 }, 30, 10);
+            restored.Initialize(extended, new[] { 0, 32, 39, 39, -1, 40 }, 30, 60, 10);
             restored.BeginGame();
             if (restored.Score != 30 || restored.TaskNumber != 2 || !restored.SolvedTasks().Contains(39))
                 throw new Exception("Progress did not restore across a large campaign.");

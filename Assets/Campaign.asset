@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d9636ad642c632409557c3c184f20bf, type: 3}
   m_Name: Campaign
   m_EditorClassIdentifier: Assembly-CSharp::Mosaic.PuzzleCatalog
-  seconds: 30
+  levelOneSeconds: 30
+  levelTwoSeconds: 60
   reward: 10
   layouts:
   - BCCCD / BBC.D / .B.DD / E.AA. / EEEAA

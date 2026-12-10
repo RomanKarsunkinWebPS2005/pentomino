@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Mosaic
 {
@@ -8,7 +9,8 @@ namespace Mosaic
     public sealed class PuzzleCatalog : ScriptableObject
     {
         public const int BoardsPerLevel = 4;
-        [Min(1)] public int seconds = 30;
+        [FormerlySerializedAs("seconds"), Min(1)] public int levelOneSeconds = 30;
+        [Min(1)] public int levelTwoSeconds = 60;
         [Min(1)] public int reward = 10;
         [Tooltip("Одна задача на элемент. Строки разделяются косой чертой. Точка — свободная клетка, # — препятствие.")]
         public string[] layouts = new string[8];

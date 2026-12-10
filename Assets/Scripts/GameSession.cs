@@ -20,7 +20,7 @@ namespace Mosaic
 
     public sealed class GameSession : UnityEngine.MonoBehaviour
     {
-        private float timeLimit;
+        private int levelOneTimeLimit, levelTwoTimeLimit;
         private int reward;
 
         private Puzzle[] puzzles;
@@ -49,9 +49,10 @@ namespace Mosaic
         private int LevelStart => (LevelNumber - 1) * TasksPerLevel;
         private int NextInLevel => FindUnsolved(LevelStart, TasksPerLevel, index);
 
-        internal void Initialize(Puzzle[] puzzles, int[] savedTasks, int seconds, int points)
+        internal void Initialize(Puzzle[] puzzles, int[] savedTasks, int levelOneSeconds, int levelTwoSeconds, int points)
         {
-            timeLimit = seconds;
+            levelOneTimeLimit = levelOneSeconds;
+            levelTwoTimeLimit = levelTwoSeconds;
             reward = points;
             this.puzzles = puzzles;
             solved.Clear();
@@ -199,7 +200,7 @@ namespace Mosaic
         {
             index = target;
             Board = new BoardState(puzzles[index]);
-            TimeLeft = timeLimit;
+            TimeLeft = LevelNumber == 2 ? levelTwoTimeLimit : levelOneTimeLimit;
             ResetSelection();
             Screen = GameScreen.Play;
         }

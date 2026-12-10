@@ -30,7 +30,7 @@ namespace Mosaic
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.Portrait;
             var progress = LoadProgress();
-            session.Initialize(catalog.Create(), progress, catalog.seconds, catalog.reward);
+            session.Initialize(catalog.Create(), progress, catalog.levelOneSeconds, catalog.levelTwoSeconds, catalog.reward);
             session.ProgressChanged += SaveProgress;
             if (!PlayerPrefs.HasKey(SaveKey) && progress.Length > 0) SaveProgress();
             session.ShowMenu();
