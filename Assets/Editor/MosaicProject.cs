@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
-using UnityEditor.SceneManagement;
+
 using UnityEngine;
 
 namespace Mosaic
@@ -14,15 +14,6 @@ namespace Mosaic
 
         public static void Configure()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            new GameObject("Mosaic").AddComponent<MosaicGame>();
-            var camera = new GameObject("Main Camera").AddComponent<Camera>();
-            camera.tag = "MainCamera";
-            camera.orthographic = true;
-            camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color32(245, 245, 245, 255);
-            camera.cullingMask = 0;
-            EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             PlayerSettings.productName = "Пентамино";
             PlayerSettings.companyName = "Pentomino";
@@ -47,7 +38,7 @@ namespace Mosaic
 
         public static void Verify()
         {
-            Puzzle[] puzzles = PuzzleCatalog.Create();
+            Puzzle[] puzzles = AssetDatabase.LoadAssetAtPath<PuzzleCatalog>("Assets/Campaign.asset").Create();
             if (puzzles.Length != 8) throw new Exception("Expected eight puzzles.");
             for (int i = 0; i < puzzles.Length; i++)
             {
@@ -75,13 +66,16 @@ namespace Mosaic
                         .Select(cell => cell == -1 ? '#' : cell < -1 ? '.' : (char)('A' + cell)).ToArray())).ToArray();
                 Debug.Log($"Verified board {i + 1} ({solution.Length} pieces): {string.Join(" / ", rows)}");
             }
-            VerifySession(puzzles);
+            var host = new GameObject("Session verification") { hideFlags = HideFlags.HideAndDontSave };
+            try { VerifySession(puzzles, host); }
+            finally { UnityEngine.Object.DestroyImmediate(host); }
         }
 
-        private static void VerifySession(Puzzle[] puzzles)
+        private static void VerifySession(Puzzle[] puzzles, GameObject host)
         {
-            var session = new GameSession(puzzles, 0);
-            session.Start();
+            var session = host.AddComponent<GameSession>();
+            session.Initialize(puzzles, Array.Empty<int>(), 30, 10);
+            session.BeginGame();
             session.Pause();
             session.Tick(30);
             if (session.TimeLeft != 30 || session.Screen != GameScreen.Pause)
@@ -126,12 +120,19 @@ namespace Mosaic
             if (session.Screen != GameScreen.End || !session.IsComplete)
                 throw new Exception("Finishing all tasks did not complete the game.");
 
-            var restored = new GameSession(puzzles, session.SolvedMask);
+            var restored = host.AddComponent<GameSession>();
+            restored.Initialize(puzzles, session.SolvedTasks(), 30, 10);
             if (!restored.IsComplete || restored.Score != 80)
                 throw new Exception("The saved campaign did not restore correctly.");
-            restored.Start();
+            restored.BeginGame();
             if (restored.Score != 0 || restored.LevelNumber != 1 || restored.TaskNumber != 1)
                 throw new Exception("Starting over did not reset progress.");
+            var extended = Enumerable.Range(0, 40).Select(i => puzzles[i % puzzles.Length]).ToArray();
+            restored.Initialize(extended, new[] { 0, 32, 39, 39, -1, 40 }, 30, 10);
+            restored.BeginGame();
+            if (restored.Score != 30 || restored.TaskNumber != 2 || !restored.SolvedTasks().Contains(39))
+                throw new Exception("Progress did not restore across a large campaign.");
+
             Debug.Log("Verified game session: pause, timeout, retry, skip, hints, scoring, both levels and saved progress.");
         }
 

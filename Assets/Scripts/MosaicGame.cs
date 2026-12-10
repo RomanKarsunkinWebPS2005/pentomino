@@ -1,60 +1,94 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Mosaic
 {
     public sealed class MosaicGame : MonoBehaviour
     {
-        private const string SaveKey = "Mosaic.Prototype.Solved";
+        private const string SaveKey = "Mosaic.Progress";
 
-        private GameSession session;
-        private MosaicView view;
-        private int lastSavedMask;
-
-        private void Awake()
+        [System.Serializable]
+        private class Progress
         {
+            public int[] solvedTasks;
+        }
+
+        [SerializeField] private PuzzleCatalog catalog;
+        [SerializeField] private GameSession session;
+        [SerializeField] private MosaicView view;
+
+
+        [SerializeField] private InputAction back = new("Back", InputActionType.Button, "<Keyboard>/escape");
+
+        [System.NonSerialized] private bool initialized;
+
+        private void OnEnable()
+        {
+            back.performed += OnBack;
+            back.Enable();
+            if (initialized) return;
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.Portrait;
-            lastSavedMask = PlayerPrefs.GetInt(SaveKey, 0);
-            session = new GameSession(PuzzleCatalog.Create(), lastSavedMask);
-            view = new MosaicView(session);
+            var progress = LoadProgress();
+            session.Initialize(catalog.Create(), progress, catalog.seconds, catalog.reward);
+            session.ProgressChanged += SaveProgress;
+            if (!PlayerPrefs.HasKey(SaveKey) && progress.Length > 0) SaveProgress();
+            session.ShowMenu();
+            view.Bind(session);
+            initialized = true;
         }
 
-        private void Update()
+        private void OnDisable()
         {
-            if (Input.GetKeyDown(KeyCode.Escape))
+            back.Disable();
+            back.performed -= OnBack;
+        }
+
+        private void OnBack(InputAction.CallbackContext context)
+        {
+            switch (session.Screen)
             {
-                switch (session.Screen)
-                {
-                    case GameScreen.Play: Pause(); break;
-                    case GameScreen.Pause: session.Resume(); break;
-                    case GameScreen.Success:
-                    case GameScreen.Failed:
-                    case GameScreen.End: session.ShowMenu(); break;
-                }
+                case GameScreen.Play: session.Pause(); break;
+                case GameScreen.Pause: session.Resume(); break;
+                case GameScreen.Success:
+                case GameScreen.Failed:
+                case GameScreen.End: session.ShowMenu(); break;
             }
-
-            session.Tick(Time.unscaledDeltaTime);
         }
 
-        private void OnGUI()
-        {
-            view.Draw();
-            if (lastSavedMask == session.SolvedMask) return;
+        private void LateUpdate() => view.Draw();
 
-            lastSavedMask = session.SolvedMask;
-            PlayerPrefs.SetInt(SaveKey, lastSavedMask);
+        private static int[] LoadProgress()
+        {
+            if (PlayerPrefs.HasKey(SaveKey))
+                return JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(SaveKey))?.solvedTasks
+                    ?? System.Array.Empty<int>();
+
+            // Import the original eight-task campaign once, retaining the old save as a backup.
+            const string legacyKey = "Mosaic.Prototype.Solved";
+            if (!PlayerPrefs.HasKey(legacyKey)) return System.Array.Empty<int>();
+            string legacy = System.Convert.ToString(PlayerPrefs.GetInt(legacyKey), 2);
+            var tasks = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < legacy.Length && i < 8; i++)
+                if (legacy[legacy.Length - i - 1] == '1') tasks.Add(i);
+            return tasks.ToArray();
+        }
+
+        private void SaveProgress()
+        {
+            var progress = new Progress { solvedTasks = session.SolvedTasks() };
+            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(progress));
             PlayerPrefs.Save();
+        }
+
+        private void OnDestroy()
+        {
+            if (session != null) session.ProgressChanged -= SaveProgress;
         }
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused && session != null) Pause();
-        }
-
-        private void Pause()
-        {
-            view.ResetPointer();
-            session.Pause();
+            if (paused && session != null) session.Pause();
         }
     }
 }

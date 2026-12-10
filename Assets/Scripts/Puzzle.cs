@@ -64,22 +64,21 @@ namespace Mosaic
         {
             var cells = Pieces[piece].Append(Singles[single]).ToArray();
             string canonical = null;
-            for (int transform = 0; transform < 8; transform++)
+            for (int side = 0; side < 2; side++)
             {
-                var oriented = new Vector2Int[cells.Length];
-                for (int i = 0; i < cells.Length; i++)
+                for (int turn = 0; turn < 4; turn++)
                 {
-                    var p = cells[i];
-                    if ((transform & 1) != 0) p = new Vector2Int(p.y, p.x);
-                    if ((transform & 2) != 0) p.x = -p.x;
-                    if ((transform & 4) != 0) p.y = -p.y;
-                    oriented[i] = p;
+                    int left = cells.Min(p => p.x);
+                    int top = cells.Min(p => p.y);
+                    string key = string.Concat(cells.Select(p => (char)('A' + p.x - left + 5 * (p.y - top))).OrderBy(c => c));
+                    if (canonical == null || string.CompareOrdinal(key, canonical) < 0)
+                        canonical = key;
+
+                    for (int i = 0; i < cells.Length; i++)
+                        cells[i] = new Vector2Int(-cells[i].y, cells[i].x);
                 }
-                int left = oriented.Min(p => p.x);
-                int top = oriented.Min(p => p.y);
-                string key = string.Concat(oriented.Select(p => (char)('A' + p.x - left + 5 * (p.y - top))).OrderBy(c => c));
-                if (canonical == null || string.CompareOrdinal(key, canonical) < 0)
-                    canonical = key;
+                for (int i = 0; i < cells.Length; i++)
+                    cells[i].x = -cells[i].x;
             }
             return canonical;
         }

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Mosaic
 {
@@ -16,18 +18,22 @@ namespace Mosaic
         TimeExpired
     }
 
-    internal sealed class GameSession
+    public sealed class GameSession : UnityEngine.MonoBehaviour
     {
-        private const float TimeLimit = 30f;
-        private const int Reward = 10;
+        private float timeLimit;
+        private int reward;
 
-        private readonly Puzzle[] puzzles;
+        private Puzzle[] puzzles;
         private int index;
 
-        public GameScreen Screen { get; private set; }
-        public GameMessage Message { get; private set; }
-        public BoardState Board { get; private set; }
-        public int SolvedMask { get; private set; }
+        internal GameScreen Screen { get; private set; }
+        internal GameMessage Message { get; private set; }
+        internal BoardState Board { get; private set; }
+        private readonly HashSet<int> solved = new();
+        internal event Action ProgressChanged;
+        internal int[] SolvedTasks() => solved.ToArray();
+
+        public bool HasProgress => solved.Count > 0;
         public int SelectedSingle { get; private set; } = -1;
         public int HintPiece { get; private set; } = -1;
         public float TimeLeft { get; private set; }
@@ -35,35 +41,41 @@ namespace Mosaic
         public int TasksPerLevel => PuzzleCatalog.BoardsPerLevel;
         public int LevelNumber => index / TasksPerLevel + 1;
         public int TaskNumber => index % TasksPerLevel + 1;
-        public bool IsComplete => SolvedMask == AllSolvedMask;
+        public bool IsComplete => solved.Count == puzzles.Length;
         public bool HasNextLevel => LevelStart + TasksPerLevel < puzzles.Length;
         public bool HasUnsolvedInLevel => NextInLevel >= 0;
         public bool CanSkip => NextInLevel >= 0 && NextInLevel != index;
 
-        private int AllSolvedMask => (1 << puzzles.Length) - 1;
         private int LevelStart => (LevelNumber - 1) * TasksPerLevel;
         private int NextInLevel => FindUnsolved(LevelStart, TasksPerLevel, index);
 
-        public GameSession(Puzzle[] puzzles, int solvedMask)
+        internal void Initialize(Puzzle[] puzzles, int[] savedTasks, int seconds, int points)
         {
+            timeLimit = seconds;
+            reward = points;
             this.puzzles = puzzles;
-            SolvedMask = solvedMask & AllSolvedMask;
+            solved.Clear();
+            foreach (int task in savedTasks)
+                if (task >= 0 && task < puzzles.Length) solved.Add(task);
         }
 
-        public int Score
+        public int Score => solved.Count * reward;
+
+        private void Update() => Tick(UnityEngine.Time.unscaledDeltaTime);
+
+        public void ContinueResult()
         {
-            get
+            if (Screen == GameScreen.Success) Advance();
+            else if (Screen == GameScreen.Failed) Restart();
+        }
+
+        public void BeginGame()
+        {
+            if (IsComplete)
             {
-                int total = 0;
-                for (int puzzle = 0; puzzle < puzzles.Length; puzzle++)
-                    if ((SolvedMask & (1 << puzzle)) != 0) total += Reward;
-                return total;
+                solved.Clear();
+                ProgressChanged?.Invoke();
             }
-        }
-
-        public void Start()
-        {
-            if (IsComplete) SolvedMask = 0;
             StartBoard(FindUnsolved(0, puzzles.Length, -1));
         }
 
@@ -170,7 +182,7 @@ namespace Mosaic
         {
             index = target;
             Board = new BoardState(puzzles[index]);
-            TimeLeft = TimeLimit;
+            TimeLeft = timeLimit;
             ResetSelection();
             Screen = GameScreen.Play;
         }
@@ -187,9 +199,9 @@ namespace Mosaic
             Message = message;
             Screen = correct ? GameScreen.Success : GameScreen.Failed;
             Earned = 0;
-            if (!correct || (SolvedMask & (1 << index)) != 0) return;
-            SolvedMask |= 1 << index;
-            Earned = Reward;
+            if (!correct || !solved.Add(index)) return;
+            ProgressChanged?.Invoke();
+            Earned = reward;
         }
 
         private int FindUnsolved(int start, int count, int after)
@@ -198,7 +210,7 @@ namespace Mosaic
             for (int step = 1; step <= count; step++)
             {
                 int candidate = start + (offset + step) % count;
-                if ((SolvedMask & (1 << candidate)) == 0) return candidate;
+                if (!solved.Contains(candidate)) return candidate;
             }
             return -1;
         }

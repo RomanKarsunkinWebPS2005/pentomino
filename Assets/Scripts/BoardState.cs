@@ -11,6 +11,7 @@ namespace Mosaic
         private readonly string[,] shapes;
         private readonly List<(int single, int piece)> history = new();
         private int cursor;
+        public int Version { get; private set; }
 
         public bool CanUndo => cursor > 0;
         public bool CanRedo => cursor < history.Count;
@@ -82,12 +83,15 @@ namespace Mosaic
 
         public void Undo()
         {
-            if (CanUndo) assignments[history[--cursor].piece] = -1;
+            if (!CanUndo) return;
+            Version++;
+            assignments[history[--cursor].piece] = -1;
         }
 
         public void Redo()
         {
             if (!CanRedo) return;
+            Version++;
             var move = history[cursor++];
             assignments[move.piece] = move.single;
         }
@@ -95,19 +99,19 @@ namespace Mosaic
         public bool FindSolution(out int[] answer)
         {
             answer = (int[])assignments.Clone();
-            int used = 0;
+            var used = new bool[Puzzle.Singles.Length];
             var types = new HashSet<string>();
             for (int piece = 0; piece < answer.Length; piece++)
             {
                 int single = answer[piece];
                 if (single < 0) continue;
-                used |= 1 << single;
+                used[single] = true;
                 if (!types.Add(shapes[single, piece])) return false;
             }
             return Search(answer, used, types);
         }
 
-        private bool Search(int[] assignment, int used, HashSet<string> types)
+        private bool Search(int[] assignment, bool[] used, HashSet<string> types)
         {
             int best = -1;
             List<int> options = null;
@@ -118,7 +122,7 @@ namespace Mosaic
                 for (int single = 0; single < Puzzle.Singles.Length; single++)
                 {
                     string shape = shapes[single, piece];
-                    if ((used & (1 << single)) == 0 && shape != null && !types.Contains(shape))
+                    if (!used[single] && shape != null && !types.Contains(shape))
                         candidates.Add(single);
                 }
                 if (candidates.Count == 0) return false;
@@ -134,7 +138,9 @@ namespace Mosaic
                 string shape = shapes[single, best];
                 assignment[best] = single;
                 types.Add(shape);
-                if (Search(assignment, used | (1 << single), types)) return true;
+                used[single] = true;
+                if (Search(assignment, used, types)) return true;
+                used[single] = false;
                 types.Remove(shape);
                 assignment[best] = -1;
             }
