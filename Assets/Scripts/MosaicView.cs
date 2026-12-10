@@ -36,7 +36,7 @@ namespace Mosaic
             result.SetActive(finished);
             end.SetActive(screen == GameScreen.End);
             score.text = "Очки: " + session.Score;
-            if (screen == GameScreen.Menu)
+            if (screen == GameScreen.Menu && start.gameObject.activeInHierarchy)
                 start.GetComponentInChildren<Text>().text = !session.HasProgress ? "Старт" :
                     session.IsComplete ? "Играть заново" : "Продолжить";
             if (screen == GameScreen.End) total.text = $"Решены все задачи\nИтого: {session.Score} очков";

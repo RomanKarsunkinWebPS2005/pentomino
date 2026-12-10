@@ -69,6 +69,23 @@ namespace Mosaic
             else if (Screen == GameScreen.Failed) Restart();
         }
 
+        internal int TaskCount => puzzles.Length;
+        internal bool IsSolved(int task) => solved.Contains(task);
+
+        internal bool IsUnlocked(int task)
+        {
+            if (task < 0 || task >= puzzles.Length) return false;
+            int first = task / TasksPerLevel * TasksPerLevel;
+            for (int i = 0; i < first; i++)
+                if (!solved.Contains(i)) return false;
+            return true;
+        }
+
+        public void SelectTask(int task)
+        {
+            if (Screen == GameScreen.Menu && IsUnlocked(task)) StartBoard(task);
+        }
+
         public void BeginGame()
         {
             if (IsComplete)

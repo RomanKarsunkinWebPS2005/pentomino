@@ -48,6 +48,7 @@ namespace Mosaic
         {
             switch (session.Screen)
             {
+                case GameScreen.Menu: view.menu.GetComponent<CampaignMenu>().Home(); break;
                 case GameScreen.Play: session.Pause(); break;
                 case GameScreen.Pause: session.Resume(); break;
                 case GameScreen.Success:

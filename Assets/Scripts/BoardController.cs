@@ -8,6 +8,8 @@ namespace Mosaic
     {
         [SerializeField, Min(1)] private float swipeDistance = 35;
         [SerializeField] private Color selected, available, matched, empty, single;
+        [SerializeField] private Color[] pieceColors;
+        [SerializeField] private HintOutline hintOutline;
         private GameSession session;
         private MosaicCell[] tiles;
         private (BoardState board, int version, int chosen, int hint) displayed;
@@ -63,14 +65,20 @@ namespace Mosaic
         {
             int n = state.Puzzle.Size;
             var cells = state.CreateDisplayCells();
+            hintOutline.Show(cells, n, suggested);
             for (int i = 0; i < tiles.Length; i++)
             {
                 var t = tiles[i];
                 t.gameObject.SetActive(i < cells.Length);
                 if (i >= cells.Length) continue;
                 int id = cells[i];
-                Color color = id < 0 ? single : state.IsJoined(id) ? matched : empty;
-                if (id >= 0 && state.CanJoin(chosen, id)) color = id == suggested ? selected : available;
+                Color color = id == -1 ? empty : single;
+                if (id >= 0)
+                {
+                    color = pieceColors[id % pieceColors.Length];
+                    if (state.IsJoined(id)) color = Color.Lerp(color, matched, 0.18f);
+                }
+                if (id >= 0 && state.CanJoin(chosen, id)) color = id == suggested ? selected : Color.Lerp(color, available, 0.45f);
                 if (id <= -2 && id == -chosen-2) color = selected;
                 t.Display(i, n, cells, color);
             }
