@@ -11,6 +11,10 @@ namespace Mosaic
         public Button start, stop, undo, redo, hint, resume, restart, back, next, skip, exit, home;
         private BoardController controller;
         public Color ink;
+        public ThemeShop shop;
+        public ResultFeedback feedback;
+        public Image background;
+        public Color firstBackground, secondBackground;
         private GameSession session;
 
         internal void Bind(GameSession game)
@@ -30,6 +34,9 @@ namespace Mosaic
             bool won = screen == GameScreen.Success;
             bool finished = won || screen == GameScreen.Failed;
 
+            bool enteringResult = finished && !result.activeSelf;
+            background.color = screen != GameScreen.Menu && session.LevelNumber == 2
+                ? secondBackground : firstBackground;
             menu.SetActive(screen == GameScreen.Menu);
             play.SetActive(screen == GameScreen.Play);
             pause.SetActive(screen == GameScreen.Pause);
@@ -46,6 +53,7 @@ namespace Mosaic
 
             if (finished)
             {
+                if (enteringResult) feedback.Present(won);
                 verdict.text = won ? "Решение верно" : "Решение неверно";
                 reason.text = MessageText(session.Message);
                 reward.text = won ? $"+{session.Earned} очков" : "";
@@ -56,7 +64,7 @@ namespace Mosaic
             }
             else
             {
-                level.text = "Уровень " + session.LevelNumber;
+                level.text = session.LevelNumber == 2 ? "Уровень 2 · 7×7" : "Уровень 1 · 5×5";
                 task.text = $"Задача {session.TaskNumber} из {session.TasksPerLevel}";
                 timer.text = Mathf.CeilToInt(session.TimeLeft) + " сек";
                 timer.color = session.TimeLeft <= 8 ? Color.red : ink;

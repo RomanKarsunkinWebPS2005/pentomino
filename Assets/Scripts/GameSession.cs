@@ -92,6 +92,7 @@ namespace Mosaic
             if (IsComplete)
             {
                 solved.Clear();
+                Earned = 0;
                 ProgressChanged?.Invoke();
             }
             StartBoard(FindUnsolved(0, puzzles.Length, -1));
@@ -218,8 +219,8 @@ namespace Mosaic
             Screen = correct ? GameScreen.Success : GameScreen.Failed;
             Earned = 0;
             if (!correct || !solved.Add(index)) return;
-            ProgressChanged?.Invoke();
             Earned = reward;
+            ProgressChanged?.Invoke();
         }
 
         private int FindUnsolved(int start, int count, int after)

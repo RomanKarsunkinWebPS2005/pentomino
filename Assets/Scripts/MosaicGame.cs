@@ -31,6 +31,7 @@ namespace Mosaic
             Screen.orientation = ScreenOrientation.Portrait;
             var progress = LoadProgress();
             session.Initialize(catalog.Create(), progress, catalog.levelOneSeconds, catalog.levelTwoSeconds, catalog.reward);
+            view.shop.Load(session.Score);
             session.ProgressChanged += SaveProgress;
             if (!PlayerPrefs.HasKey(SaveKey) && progress.Length > 0) SaveProgress();
             session.ShowMenu();
@@ -46,6 +47,7 @@ namespace Mosaic
 
         private void OnBack(InputAction.CallbackContext context)
         {
+            if (view.shop.Close()) return;
             switch (session.Screen)
             {
                 case GameScreen.Menu: view.menu.GetComponent<CampaignMenu>().Home(); break;
@@ -77,6 +79,7 @@ namespace Mosaic
 
         private void SaveProgress()
         {
+            if (session.Earned > 0) view.shop.Credit(session.Earned);
             var progress = new Progress { solvedTasks = session.SolvedTasks() };
             PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(progress));
             PlayerPrefs.Save();

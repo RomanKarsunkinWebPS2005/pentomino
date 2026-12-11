@@ -10,9 +10,10 @@ namespace Mosaic
         [SerializeField] private Color selected, available, matched, empty, single;
         [SerializeField] private Color[] pieceColors;
         [SerializeField] private HintOutline hintOutline;
+        [SerializeField] private ThemeShop shop;
         private GameSession session;
         private MosaicCell[] tiles;
-        private (BoardState board, int version, int chosen, int hint) displayed;
+        private (BoardState board, int version, int chosen, int hint, Sprite pattern) displayed;
         private int? pointer;
         private Vector2 origin;
 
@@ -55,7 +56,7 @@ namespace Mosaic
         internal void Show(RectTransform slot)
         {
             if (transform.parent != slot) transform.SetParent(slot, false);
-            var current = (session.Board, session.Board.Version, session.SelectedSingle, session.HintPiece);
+            var current = (session.Board, session.Board.Version, session.SelectedSingle, session.HintPiece, shop.Pattern);
             if (displayed == current) return;
             RefreshBoard(session.Board, session.SelectedSingle, session.HintPiece);
             displayed = current;
@@ -80,7 +81,7 @@ namespace Mosaic
                 }
                 if (id >= 0 && state.CanJoin(chosen, id)) color = id == suggested ? selected : Color.Lerp(color, available, 0.45f);
                 if (id <= -2 && id == -chosen-2) color = selected;
-                t.Display(i, n, cells, color);
+                t.Display(i, n, cells, color, id >= 0 ? shop.Pattern : null);
             }
         }
     }
